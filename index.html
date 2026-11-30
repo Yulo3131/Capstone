@@ -3,56 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoSense | AI-Driven IoT Reverse Vending Dashboard</title>
+  <title>EcoSense | AI-Driven IoT Reverse Vending System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
-    .pulse-dot { animation: pulse 2s infinite; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .pulse-dot {
+      animation: pulse 2s infinite;
+    }
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.2); }
+      50% { opacity: 0.4; transform: scale(1.25); }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Navigation & Station Telemetry Header -->
-  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <!-- Top Telemetry Header -->
+  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30 border-b border-emerald-800/60">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-extrabold text-xl">
+        <div class="w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-extrabold text-xl">
           ♻
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-extrabold tracking-tight">EcoSense Admin Console</h1>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">EcoSense</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
               LPU-MNL-PROTO-01
             </span>
+            <span class="text-[11px] text-emerald-200/80 hidden sm:inline">
+              AI Vision • Predictive IoT • Adaptive Incentives
+            </span>
           </div>
-          <p class="text-xs text-emerald-200/80">
-            Lyceum of the Philippines University – Manila • AI Vision + Predictive IoT RVM
+          <p class="text-[11px] text-emerald-200/75">
+            Lyceum of the Philippines University – Manila • College of Technology (BSIT Capstone)
           </p>
         </div>
       </div>
 
-      <!-- Hardware & Connectivity Badges + Simulate Button -->
-      <div class="flex flex-wrap items-center gap-2.5 text-xs">
-        <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-          <span class="font-medium">ESP32-S3 Online</span>
-        </div>
-        <div class="bg-white/10 px-3 py-1.5 rounded-lg text-emerald-100">
-          Wi-Fi: <strong class="text-white">Synced</strong>
-        </div>
-        <div class="bg-white/10 px-3 py-1.5 rounded-lg text-emerald-100">
-          Power: <strong class="text-white">AC Outlet (220V)</strong>
-        </div>
+      <!-- Status Controls & Actions -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
         <button
-          onclick="openModal()"
-          class="bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-bold px-4 py-2 rounded-lg shadow transition cursor-pointer"
+          id="wifiToggleBtn"
+          onclick="toggleWifi()"
+          title="Click to simulate Wi-Fi outage and edge queue buffering"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/30"
+        >
+          <span id="wifiDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="wifiLabel">Wi-Fi Sync: Online</span>
+        </button>
+
+        <span id="edgeQueueBadge" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/30 font-semibold">
+          Edge Buffer: <strong id="edgeQueueCount">0</strong> queued
+        </span>
+
+        <div class="hidden md:flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg text-emerald-100">
+          <span>Power:</span>
+          <strong class="text-white">AC 220V</strong>
+        </div>
+
+        <button
+          onclick="openApiModal()"
+          class="bg-white/10 hover:bg-white/20 text-white font-semibold px-3 py-1.5 rounded-lg border border-white/15 transition cursor-pointer"
+        >
+          ESP32 API
+        </button>
+
+        <button
+          id="autoStreamBtn"
+          onclick="toggleAutoStream()"
+          class="bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-3 py-1.5 rounded-lg shadow transition cursor-pointer"
+        >
+          ▶ Auto-Stream
+        </button>
+
+        <button
+          onclick="openDepositModal()"
+          class="bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-extrabold px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer"
         >
           + Simulate Deposit
         </button>
@@ -60,474 +93,1104 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+  <!-- Main Workspace -->
+  <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col lg:flex-row">
 
-    <!-- Predictive Collection Alert Banner (Hidden until >= 85% fill) -->
-    <div id="collectionBanner" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <span class="text-amber-600 text-xl">⚠️</span>
-        <div>
-          <h3 class="text-sm font-bold text-amber-900">Predictive Collection Triggered (≥85% Threshold)</h3>
-          <p id="collectionBannerText" class="text-xs text-amber-800 mt-0.5">
-            Station LPU-MNL-PROTO-01 is projected to reach 100% capacity within 45 minutes based on current deposit velocity.
+    <!-- Left Navigation Sidebar -->
+    <aside class="lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-4 flex lg:flex-col justify-between gap-4 shrink-0">
+      <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+        <button onclick="switchView('admin')" id="nav-admin" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer bg-emerald-50 text-emerald-900 border border-emerald-200">
+          <span>📊</span>
+          <span>Admin Telemetry</span>
+        </button>
+        <button onclick="switchView('portal')" id="nav-portal" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span>🎓</span>
+          <span>User Kiosk Portal</span>
+        </button>
+        <button onclick="switchView('incentives')" id="nav-incentives" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span>🎁</span>
+          <span>Incentives & Rewards</span>
+        </button>
+        <button onclick="switchView('evaluation')" id="nav-evaluation" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span>✅</span>
+          <span>ISO 25010 & Defense</span>
+        </button>
+      </nav>
+
+      <!-- Station & Prototype Quick Card -->
+      <div class="hidden lg:block space-y-3">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">Prototype Specs</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Single Unit</span>
+          </div>
+          <p class="text-slate-500 leading-relaxed">
+            ESP32-S3 + Ultrasonic + HX711 Load Cell + Optical Vision Gate (PET &amp; Aluminum Cans).
           </p>
+          <div class="pt-2 border-t border-slate-200 flex justify-between text-[11px]">
+            <span class="text-slate-500">Total CO₂ Saved</span>
+            <strong id="sidebarCo2" class="text-emerald-700">24.80 kg</strong>
+          </div>
+        </div>
+
+        <button
+          onclick="resetDemoState()"
+          class="w-full py-2 px-3 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
+        >
+          ↺ Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Dynamic View Container -->
+    <main class="flex-1 p-4 sm:p-6 space-y-6">
+
+      <!-- Toast Notification -->
+      <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5">
+        <span id="toastIcon">♻️</span>
+        <span id="toastMessage" class="font-medium"></span>
+      </div>
+
+      <!-- Collection Threshold Alert Banner -->
+      <div id="alertBanner" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="text-xl">🚨</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-amber-950">Predictive Collection Alert Triggered</h3>
+            <p id="alertBannerDesc" class="text-xs text-amber-800 mt-0.5"></p>
+          </div>
+        </div>
+        <button
+          onclick="collectBin()"
+          class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0 cursor-pointer"
+        >
+          Dispatch &amp; Reset Bin
+        </button>
+      </div>
+
+      <!-- ==================== VIEW 1: ADMIN TELEMETRY ==================== -->
+      <section id="view-admin" class="space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
+              <span>OVERALL BIN FILL</span>
+              <span id="overallFillBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Normal</span>
+            </div>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpiOverallFill" class="text-3xl font-extrabold text-slate-900">68%</span>
+              <span class="text-xs text-slate-400">ultrasonic avg</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full mt-3 overflow-hidden">
+              <div id="kpiOverallBar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 68%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
+              <span>LOAD CELL WEIGHT</span>
+              <span class="text-slate-400">HX711</span>
+            </div>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpiWeight" class="text-3xl font-extrabold text-slate-900">8.42</span>
+              <span class="text-sm font-semibold text-slate-500">kg</span>
+            </div>
+            <p id="kpiItemCounts" class="text-xs text-slate-500 mt-3">214 PET • 118 Cans</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
+              <span>EST. TIME TO FULL</span>
+              <span class="text-indigo-600 font-bold">Predictive</span>
+            </div>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpiTimeToFull" class="text-3xl font-extrabold text-slate-900">2h 15m</span>
+            </div>
+            <p id="kpiPickupEta" class="text-xs text-slate-500 mt-3">Alert at <strong id="kpiThresholdLabel">85%</strong> threshold</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
+              <span>AI ACCEPTANCE RATE</span>
+              <span class="text-emerald-600 font-bold">Vision + Gate</span>
+            </div>
+            <div class="mt-2.5 flex items-baseline gap-2">
+              <span id="kpiAcceptance" class="text-3xl font-extrabold text-slate-900">91.4%</span>
+            </div>
+            <p id="kpiRejectedSummary" class="text-xs text-slate-500 mt-3">31 rejected items filtered</p>
+          </div>
+        </div>
+
+        <!-- Dual Compartments + Predictive Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart & Predictive Controls -->
+          <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Predictive Bin Capacity Trajectory</h2>
+                <p class="text-xs text-slate-500">Adjust alert threshold or forecast horizon to test collection triggers</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label class="text-slate-500 font-semibold">Horizon:</label>
+                <select id="horizonSelect" onchange="updateForecastHorizon()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700 cursor-pointer">
+                  <option value="2h">+2 Hours</option>
+                  <option value="4h" selected>+4 Hours</option>
+                  <option value="6h">+6 Hours</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Interactive Threshold Slider -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <span class="font-bold text-slate-700">Collection Alert Threshold: <span id="thresholdValueDisplay" class="text-emerald-700">85%</span></span>
+              <input
+                id="thresholdSlider"
+                type="range"
+                min="50"
+                max="95"
+                value="85"
+                oninput="updateThreshold(this.value)"
+                class="w-full sm:w-56 accent-emerald-600 cursor-pointer"
+              />
+            </div>
+
+            <div class="h-60">
+              <canvas id="capacityChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Dual Compartment Fill & AI Recyclability Breakdown -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Compartment Fill &amp; AI Gate</h2>
+              <p class="text-xs text-slate-500">Dual sorting chambers + contamination filter</p>
+            </div>
+
+            <!-- PET Compartment -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-emerald-900">PET Bottle Compartment</span>
+                <span id="petFillText" class="text-emerald-700">72%</span>
+              </div>
+              <div class="w-full bg-emerald-100/70 h-2.5 rounded-full overflow-hidden">
+                <div id="petFillBar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 72%"></div>
+              </div>
+            </div>
+
+            <!-- Can Compartment -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-sky-900">Aluminum Can Compartment</span>
+                <span id="canFillText" class="text-sky-700">64%</span>
+              </div>
+              <div class="w-full bg-sky-100/70 h-2.5 rounded-full overflow-hidden">
+                <div id="canFillBar" class="bg-sky-600 h-full rounded-full transition-all duration-500" style="width: 64%"></div>
+              </div>
+            </div>
+
+            <!-- Rejection Reasons -->
+            <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+              <p class="font-bold text-slate-800">AI Recyclability Rejection Breakdown</p>
+              <div class="flex justify-between text-slate-600">
+                <span>Liquid / Dirt Contamination</span>
+                <span id="statRejLiquid" class="font-bold text-rose-600">16</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Crushed / Deformed Shape</span>
+                <span id="statRejCrushed" class="font-bold text-rose-600">9</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Damaged Label / Non-Recyclable</span>
+                <span id="statRejLabel" class="font-bold text-rose-600">6</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filterable & Searchable Deposit Log Table -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Real-Time Optical Deposit &amp; AI Audit Log</h2>
+              <p class="text-xs text-slate-500">Filter by status, search student ID or item, or export CSV for capstone documentation</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <input
+                id="logSearchInput"
+                type="text"
+                oninput="renderLogs()"
+                placeholder="Search ID or material..."
+                class="border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <select id="logStatusFilter" onchange="renderLogs()" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 font-semibold text-slate-700 cursor-pointer">
+                <option value="all">All Statuses</option>
+                <option value="accepted">Accepted Only</option>
+                <option value="rejected">Rejected Only</option>
+              </select>
+              <button
+                onclick="exportLogsCsv()"
+                class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3 py-1.5 rounded-lg transition cursor-pointer"
+              >
+                ⬇ Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th class="py-2.5 pr-3">Time</th>
+                  <th class="py-2.5 pr-3">Student ID</th>
+                  <th class="py-2.5 pr-3">Material</th>
+                  <th class="py-2.5 pr-3">Recyclability Check</th>
+                  <th class="py-2.5 pr-3">Confidence</th>
+                  <th class="py-2.5 pr-3">Decision</th>
+                  <th class="py-2.5 text-right">Pts Awarded</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: USER KIOSK PORTAL ==================== -->
+      <section id="view-portal" class="hidden space-y-6">
+        <div class="bg-gradient-to-r from-emerald-900 to-emerald-700 text-white rounded-2xl p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <p class="text-xs uppercase tracking-wider text-emerald-200 font-bold">Student &amp; Faculty Companion View</p>
+            <h2 class="text-2xl font-extrabold">EcoSense Personal Impact &amp; Points</h2>
+            <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+              <label class="text-emerald-100 font-semibold">Active Student ID:</label>
+              <input
+                id="activeUserIdInput"
+                type="text"
+                value="2023-1-00377"
+                onchange="renderUserPortal()"
+                class="bg-white/15 border border-white/25 rounded-lg px-2.5 py-1 font-mono text-white text-xs"
+              />
+              <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 font-bold">
+                🔥 <span id="portalStreakDays">7</span>-Day Recycling Streak
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-black/25 rounded-2xl p-4 text-right min-w-[180px]">
+            <p class="text-[11px] text-emerald-200 font-semibold">AVAILABLE ECOPOINTS</p>
+            <p id="portalPointsBalance" class="text-3xl font-extrabold text-emerald-300 mt-0.5">485 pts</p>
+            <p id="portalMultiplierNote" class="text-[11px] text-emerald-100 mt-1">Active: 1.5x Streak + Pristine Bonus</p>
+          </div>
+        </div>
+
+        <!-- User Impact Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">VERIFIED DEPOSITS</p>
+            <p id="portalDepositsCount" class="text-2xl font-extrabold text-slate-900 mt-1">43 items</p>
+            <p class="text-xs text-emerald-700 mt-1">PET bottles &amp; aluminum cans</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">PERSONAL CO₂ OFFSET</p>
+            <p id="portalCo2Saved" class="text-2xl font-extrabold text-slate-900 mt-1">4.41 kg</p>
+            <p class="text-xs text-slate-500 mt-1">Estimated campus impact</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">EARNED BADGES</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">3 / 4</p>
+            <p class="text-xs text-amber-700 mt-1">Zero Contamination • 7-Day Streak</p>
+          </div>
+        </div>
+
+        <!-- Quick Redeem in Portal -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3">Redeem Campus Rewards</h3>
+          <div id="portalRewardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: INCENTIVES & REWARDS ==================== -->
+      <section id="view-incentives" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Adaptive Multipliers Configurator -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Adaptive Incentive Parameters</h2>
+              <p class="text-xs text-slate-500">Dynamically adjust reward multipliers instead of a static fixed-point rate</p>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Streak Multiplier (e.g., 1.5x)</label>
+                <input id="cfgStreakMult" type="number" step="0.05" min="1" max="3" value="1.5" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Off-Peak / High-Demand Bonus Multiplier (e.g., 1.25x)</label>
+                <input id="cfgOffPeakMult" type="number" step="0.05" min="1" max="3" value="1.25" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Pristine Condition Bonus Points (Clean + Uncrushed + Label)</label>
+                <input id="cfgPristineBonus" type="number" step="1" min="0" max="50" value="5" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-semibold" />
+              </div>
+              <button
+                onclick="saveIncentiveConfig()"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl transition cursor-pointer"
+              >
+                Apply Incentive Rules
+              </button>
+            </div>
+          </div>
+
+          <!-- Reward Inventory Management -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Closed-Loop Reward Inventory</h2>
+              <p class="text-xs text-slate-500">Points-based campus perks only (no cash/monetary exchange per delimitations)</p>
+            </div>
+            <div id="adminRewardsList" class="space-y-3 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: ISO 25010 & DEFENSE ==================== -->
+      <section id="view-evaluation" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900">ISO/IEC 25010 Quality Evaluation</h2>
+            <p class="text-xs text-slate-500 mb-4">Prototype benchmark scores (1.00 – 5.00 scale) across software quality characteristics</p>
+            <div class="h-64">
+              <canvas id="isoChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900">Adaptive vs. Fixed-Reward Participation</h2>
+            <p class="text-xs text-slate-500 mb-4">Weekly repeat deposit engagement over a 4-week campus pilot simulation</p>
+            <div class="h-64">
+              <canvas id="retentionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: SIMULATE DEPOSIT ==================== -->
+  <div id="depositModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Simulate Kiosk Deposit</h3>
+          <p class="text-xs text-slate-500">Triggers AI Vision classification, recyclability gate, fill/weight sensors &amp; points</p>
+        </div>
+        <button onclick="closeDepositModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Student / User ID</label>
+          <input id="simStudentId" type="text" value="2023-1-00377" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-mono" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Behavioral Multiplier Mode</label>
+          <select id="simMultiplierMode" class="w-full border border-slate-200 rounded-xl px-3 py-2 font-semibold bg-slate-50">
+            <option value="streak">1.5x Streak + Pristine Bonus</option>
+            <option value="offpeak">1.25x Off-Peak + Pristine Bonus</option>
+            <option value="standard">1.0x Standard + Pristine Bonus</option>
+          </select>
         </div>
       </div>
-      <button
-        onclick="dispatchCollection()"
-        class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg shrink-0 cursor-pointer"
-      >
-        Mark Bin Emptied / Collected
-      </button>
+
+      <div class="space-y-2 text-xs">
+        <button onclick="runDepositScenario('clean_pet')" class="w-full text-left p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
+          <p class="font-bold text-emerald-950">✅ Clean PET Bottle (Intact Label, Dry)</p>
+          <p class="text-emerald-700">Accepted to PET Bin • +4% PET Fill • +0.03 kg • Awards Adaptive Points</p>
+        </button>
+
+        <button onclick="runDepositScenario('clean_can')" class="w-full text-left p-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer">
+          <p class="font-bold text-sky-950">✅ Clean Aluminum Can (Uncrushed, Intact)</p>
+          <p class="text-sky-700">Accepted to Can Bin • +3% Can Fill • +0.02 kg • Awards Adaptive Points</p>
+        </button>
+
+        <button onclick="runDepositScenario('rej_liquid')" class="w-full text-left p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+          <p class="font-bold text-rose-950">❌ Contaminated Bottle (Liquid / Dirt Residue)</p>
+          <p class="text-rose-700">Rejected by Recyclability Layer • 0 Points • Bin Fill Unchanged</p>
+        </button>
+
+        <button onclick="runDepositScenario('rej_crushed')" class="w-full text-left p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
+          <p class="font-bold text-rose-950">❌ Deformed / Crushed Container</p>
+          <p class="text-rose-700">Rejected by Geometry Check • 0 Points • Bin Fill Unchanged</p>
+        </button>
+
+        <button onclick="runDepositScenario('rej_label')" class="w-full text-left p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition cursor-pointer">
+          <p class="font-bold text-amber-950">❌ Missing Label / Non-Recyclable Item</p>
+          <p class="text-amber-700">Rejected by AI Classifier • 0 Points • Bin Fill Unchanged</p>
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- Top KPI Telemetry Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Ultrasonic Fill Level -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
-          <span>ULTRASONIC FILL LEVEL</span>
-          <span id="fillStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Normal</span>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="fillPercent" class="text-3xl font-extrabold text-slate-900">68%</span>
-          <span class="text-xs text-slate-500">/ 100% max</span>
-        </div>
-        <div class="w-full bg-slate-100 h-2.5 rounded-full mt-3 overflow-hidden">
-          <div id="fillBar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 68%"></div>
-        </div>
-      </div>
-
-      <!-- Load Cell Weight -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
-          <span>LOAD CELL WEIGHT</span>
-          <span class="text-slate-400">HX711 Sensor</span>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="binWeight" class="text-3xl font-extrabold text-slate-900">8.42</span>
-          <span class="text-sm font-semibold text-slate-500">kg</span>
-        </div>
-        <p id="itemTotalsText" class="text-xs text-slate-500 mt-3">
-          214 PET Bottles • 118 Aluminum Cans
-        </p>
-      </div>
-
-      <!-- Predictive Time-to-Full -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
-          <span>PREDICTED TIME TO FULL</span>
-          <span class="text-indigo-600 font-bold">ML Forecast</span>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="timeToFull" class="text-3xl font-extrabold text-slate-900">2h 15m</span>
-        </div>
-        <p id="pickupWindow" class="text-xs text-slate-500 mt-3">
-          Recommended pickup: <strong class="text-slate-700">Today, 4:30 PM</strong>
-        </p>
-      </div>
-
-      <!-- AI Acceptance & Rejection Rate -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
-          <span>AI VISION ACCEPTANCE</span>
-          <span class="text-emerald-600 font-bold">2-Stage CNN</span>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="acceptanceRate" class="text-3xl font-extrabold text-slate-900">91.4%</span>
-        </div>
-        <p id="rejectedCountText" class="text-xs text-slate-500 mt-3">
-          31 rejected (liquid, crushed, bad label)
-        </p>
-      </div>
-    </section>
-
-    <!-- Predictive Fill Trajectory + AI Recyclability Breakdown -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Chart: Historical + Predicted Fill Trajectory -->
-      <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Predictive Bin Capacity & Collection Forecast</h2>
-            <p class="text-xs text-slate-500">Multi-sensor fusion (Ultrasonic Fill + Load Cell Weight + Campus Foot-Traffic Velocity)</p>
-          </div>
-          <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md self-start">
-            Alert Trigger: 85%
-          </span>
-        </div>
-        <div class="h-64">
-          <canvas id="predictiveChart"></canvas>
-        </div>
-      </div>
-
-      <!-- AI Recyclability & Contamination Inspection Breakdown -->
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+  <!-- ==================== MODAL: ESP32 REST API SANDBOX ==================== -->
+  <div id="apiModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-slate-900">AI Recyclability Assessment</h2>
-          <p class="text-xs text-slate-500 mb-4">Visual quality inspection beyond material type</p>
-
-          <div class="space-y-3 text-xs">
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 flex justify-between items-center">
-              <div>
-                <p class="font-bold text-emerald-900">Accepted PET Bottles</p>
-                <p class="text-emerald-700">Clear, dry, intact label</p>
-              </div>
-              <span id="petAcceptedCount" class="text-base font-extrabold text-emerald-800">214</span>
-            </div>
-
-            <div class="p-3 rounded-xl bg-sky-50 border border-sky-100 flex justify-between items-center">
-              <div>
-                <p class="font-bold text-sky-900">Accepted Aluminum Cans</p>
-                <p class="text-sky-700">Clean & uncrushed geometry</p>
-              </div>
-              <span id="canAcceptedCount" class="text-base font-extrabold text-sky-800">118</span>
-            </div>
-
-            <div class="pt-2 border-t border-slate-100">
-              <p class="font-bold text-slate-700 mb-2">Rejection Causes (Optical Gate):</p>
-              <div class="space-y-1.5 text-slate-600">
-                <div class="flex justify-between">
-                  <span>• Liquid / Dirt Contamination</span>
-                  <span id="rejLiquid" class="font-bold text-rose-600">16</span>
-                </div>
-                <div class="flex justify-between">
-                  <span>• Crushed / Deformed Shape</span>
-                  <span id="rejCrushed" class="font-bold text-rose-600">9</span>
-                </div>
-                <div class="flex justify-between">
-                  <span>• Missing / Damaged Label or Non-Recyclable</span>
-                  <span id="rejLabel" class="font-bold text-rose-600">6</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">ESP32-S3 Telemetry Webhook Payload</h3>
+          <p class="text-xs text-slate-500">Simulate a live <code class="bg-slate-100 px-1.5 py-0.5 rounded">POST /api/v1/telemetry</code> payload from your microcontroller</p>
         </div>
-
-        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-          Scope: PET plastics & aluminum cans only (excludes glass/e-waste).
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Optical Deposit Log & Adaptive Incentives / Reward Inventory -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Live AI Vision Deposit Log -->
-      <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Live Optical Intake & Classification Feed</h2>
-            <p class="text-xs text-slate-500">Real-time YOLOv4 / CNN material & condition verification</p>
-          </div>
-          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-            Live Stream
-          </span>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500">
-                <th class="py-2.5 pr-3">Time</th>
-                <th class="py-2.5 pr-3">User ID</th>
-                <th class="py-2.5 pr-3">Detected Item</th>
-                <th class="py-2.5 pr-3">Condition Assessment</th>
-                <th class="py-2.5 pr-3">Status</th>
-                <th class="py-2.5 text-right">Adaptive Pts</th>
-              </tr>
-            </thead>
-            <tbody id="depositLogBody" class="divide-y divide-slate-100">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
+        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
       </div>
 
-      <!-- Adaptive Incentives & Campus Reward Inventory -->
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Adaptive Incentive Engine</h2>
-          <p class="text-xs text-slate-500 mb-3">Dynamic behavioral multipliers active on station</p>
-          <div class="grid grid-cols-3 gap-2 text-center text-xs">
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-              <p class="font-extrabold text-amber-800 text-sm">1.5x</p>
-              <p class="text-[11px] text-amber-700">7-Day Streak</p>
-            </div>
-            <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
-              <p class="font-extrabold text-indigo-800 text-sm">1.25x</p>
-              <p class="text-[11px] text-indigo-700">Off-Peak Boost</p>
-            </div>
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-              <p class="font-extrabold text-emerald-800 text-sm">+5 pts</p>
-              <p class="text-[11px] text-emerald-700">Pristine Bonus</p>
-            </div>
-          </div>
-        </div>
+      <textarea id="apiJsonPayload" rows="9" class="w-full font-mono text-xs bg-slate-900 text-emerald-300 rounded-xl p-3.5 leading-relaxed">
+{
+  "stationId": "LPU-MNL-PROTO-01",
+  "userId": "2023-1-00377",
+  "material": "PET_BOTTLE",
+  "condition": "CLEAN_INTACT_LABEL",
+  "accepted": true,
+  "confidence": 0.964,
+  "petFillDelta": 4,
+  "canFillDelta": 0,
+  "weightDeltaKg": 0.03
+}</textarea>
 
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 mb-2">Closed-Loop Reward Inventory</h3>
-          <div class="space-y-2.5 text-xs">
-            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div>
-                <p class="font-bold text-slate-800">LPU Canteen ₱20 Voucher</p>
-                <p class="text-slate-500">200 EcoPoints</p>
-              </div>
-              <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-bold">18 left</span>
-            </div>
-            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div>
-                <p class="font-bold text-slate-800">50 Pages Library Printing</p>
-                <p class="text-slate-500">150 EcoPoints</p>
-              </div>
-              <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-bold">32 left</span>
-            </div>
-            <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div>
-                <p class="font-bold text-slate-800">EcoSense Stainless Tumbler</p>
-                <p class="text-slate-500">650 EcoPoints</p>
-              </div>
-              <span class="px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold">4 left (Low)</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Simulate Deposit Modal -->
-  <div id="depositModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
-      <div class="flex justify-between items-center mb-2">
-        <h3 class="text-lg font-extrabold text-slate-900">Simulate Kiosk Deposit</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
-      </div>
-      <p class="text-xs text-slate-500 mb-4">
-        Test how the AI Vision model, ultrasonic fill sensor, load cell, and adaptive points engine respond to different items.
-      </p>
-
-      <div class="space-y-2.5 text-xs">
-        <button
-          onclick="simulateDeposit('PET Bottle (500ml)', 'Clean & Intact Label', true, 20, 4, 0.03)"
-          class="w-full text-left p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
-        >
-          <p class="font-bold text-emerald-900">✅ Clean PET Bottle (Pristine + 1.5x Streak)</p>
-          <p class="text-emerald-700 mt-0.5">Accepts into PET bin • +20 EcoPoints • +4% fill</p>
+      <div class="flex justify-end gap-2 text-xs">
+        <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer">
+          Close
         </button>
-
-        <button
-          onclick="simulateDeposit('Aluminum Can (330ml)', 'Clean & Uncrushed', true, 23, 3, 0.02)"
-          class="w-full text-left p-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition cursor-pointer"
-        >
-          <p class="font-bold text-sky-900">✅ Clean Aluminum Can (Pristine + 1.5x Streak)</p>
-          <p class="text-sky-700 mt-0.5">Accepts into Can bin • +23 EcoPoints • +3% fill</p>
-        </button>
-
-        <button
-          onclick="simulateDeposit('PET Bottle (Half-Full)', 'Rejected: Liquid Residue Detected', false, 0, 0, 0, 'liquid')"
-          class="w-full text-left p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
-        >
-          <p class="font-bold text-rose-900">❌ Contaminated PET Bottle (Liquid Residue)</p>
-          <p class="text-rose-700 mt-0.5">Mechanical gate rejects item • 0 EcoPoints</p>
-        </button>
-
-        <button
-          onclick="simulateDeposit('Crushed Soda Can', 'Rejected: Deformed Geometry', false, 0, 0, 0, 'crushed')"
-          class="w-full text-left p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
-        >
-          <p class="font-bold text-rose-900">❌ Crushed / Deformed Aluminum Can</p>
-          <p class="text-rose-700 mt-0.5">Mechanical gate rejects item • 0 EcoPoints</p>
-        </button>
-
-        <button
-          onclick="simulateDeposit('Glass / Paper Cup', 'Rejected: Non-Recyclable / Unsupported', false, 0, 0, 0, 'label')"
-          class="w-full text-left p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition cursor-pointer"
-        >
-          <p class="font-bold text-amber-900">❌ Non-Recyclable / Unsupported Item</p>
-          <p class="text-amber-700 mt-0.5">Rejected by AI Vision filter • 0 EcoPoints</p>
+        <button onclick="sendCustomApiPayload()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold text-white cursor-pointer">
+          Dispatch JSON to Dashboard
         </button>
       </div>
     </div>
   </div>
 
   <script>
-    // State variables matching EcoSense capstone telemetry
-    let state = {
-      fill: 68,
-      weight: 8.42,
+    const STORAGE_KEY = 'ecosense_capstone_state_v1';
+
+    const DEFAULT_STATE = {
+      wifiOnline: true,
+      edgeQueue: [],
+      alertThreshold: 85,
+      horizon: '4h',
+      petFill: 72,
+      canFill: 64,
+      weightKg: 8.42,
       petAccepted: 214,
       canAccepted: 118,
       rejLiquid: 16,
       rejCrushed: 9,
       rejLabel: 6,
+      co2SavedKg: 24.80,
+      incentives: {
+        streakMult: 1.5,
+        offPeakMult: 1.25,
+        pristineBonus: 5
+      },
+      users: {
+        '2023-1-00377': { points: 485, streakDays: 7, deposits: 43, co2Kg: 4.41 }
+      },
+      rewards: [
+        { id: 'R1', title: 'LPU Canteen ₱20 Meal Voucher', cost: 200, stock: 18, tag: 'Campus Dining' },
+        { id: 'R2', title: '50 Pages Free Library Printing', cost: 150, stock: 32, tag: 'Academic Perk' },
+        { id: 'R3', title: 'EcoSense Stainless Tumbler', cost: 650, stock: 4, tag: 'Eco Merch' },
+        { id: 'R4', title: 'LPU Bookstore 10% Discount Pass', cost: 300, stock: 14, tag: 'Campus Store' }
+      ],
       logs: [
-        { time: '2:14 PM', user: '2023-1-00377', item: 'PET Bottle (500ml)', cond: 'Clean & Intact Label', accepted: true, pts: 20 },
-        { time: '2:11 PM', user: '2023-1-00412', item: 'Aluminum Can (330ml)', cond: 'Clean & Uncrushed', accepted: true, pts: 23 },
-        { time: '2:06 PM', user: '2023-1-00198', item: 'PET Bottle (350ml)', cond: 'Liquid Residue Detected', accepted: false, pts: 0 },
-        { time: '1:58 PM', user: '2023-1-00377', item: 'PET Bottle (1L)', cond: 'Clean & Intact Label', accepted: true, pts: 20 },
-        { time: '1:49 PM', user: '2023-1-00509', item: 'Crushed Can', cond: 'Deformed Geometry', accepted: false, pts: 0 }
+        { time: '2:14 PM', user: '2023-1-00377', item: 'PET Bottle (500ml)', cond: 'Clean & Intact Label', conf: '96.8%', accepted: true, pts: 20 },
+        { time: '2:11 PM', user: '2023-1-00412', item: 'Aluminum Can (330ml)', cond: 'Clean & Uncrushed', conf: '95.2%', accepted: true, pts: 23 },
+        { time: '2:06 PM', user: '2023-1-00198', item: 'PET Bottle (350ml)', cond: 'Liquid Residue Detected', conf: '91.4%', accepted: false, pts: 0 },
+        { time: '1:58 PM', user: '2023-1-00377', item: 'PET Bottle (1L)', cond: 'Clean & Intact Label', conf: '97.1%', accepted: true, pts: 20 },
+        { time: '1:49 PM', user: '2023-1-00509', item: 'Crushed Soda Can', cond: 'Deformed Geometry', conf: '89.7%', accepted: false, pts: 0 }
       ]
     };
 
-    // Initialize Chart.js Predictive Capacity Chart
-    const ctx = document.getElementById('predictiveChart').getContext('2d');
-    const predictiveChart = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: ['10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM (Now)', '3:00 PM (Est)', '4:00 PM (Est)', '4:30 PM (Full)'],
-        datasets: [
-          {
-            label: 'Observed Fill Level (%)',
-            data: [18, 31, 47, 59, 68, null, null, null],
-            borderColor: '#059669',
-            backgroundColor: 'rgba(5, 150, 105, 0.12)',
-            borderWidth: 3,
-            fill: true,
-            tension: 0.35
-          },
-          {
-            label: 'Predicted Trajectory (%)',
-            data: [null, null, null, null, 68, 79, 91, 100],
-            borderColor: '#6366f1',
-            borderDash: [6, 6],
-            borderWidth: 2.5,
-            tension: 0.35
-          },
-          {
-            label: 'Collection Alert Threshold (85%)',
-            data: [85, 85, 85, 85, 85, 85, 85, 85],
-            borderColor: '#f59e0b',
-            borderWidth: 1.5,
-            pointRadius: 0
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          y: { min: 0, max: 105, ticks: { callback: (v) => v + '%' } }
-        }
+    let state = loadState();
+    let autoStreamTimer = null;
+    let capacityChart = null;
+    let isoChart = null;
+    let retentionChart = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
-    });
-
-    function renderDashboard() {
-      // Fill level & status badge
-      document.getElementById('fillPercent').textContent = state.fill + '%';
-      const fillBar = document.getElementById('fillBar');
-      fillBar.style.width = Math.min(state.fill, 100) + '%';
-
-      const badge = document.getElementById('fillStatusBadge');
-      const banner = document.getElementById('collectionBanner');
-
-      if (state.fill >= 85) {
-        fillBar.className = 'bg-amber-500 h-full rounded-full transition-all duration-500';
-        badge.textContent = 'Pickup Needed';
-        badge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold';
-        banner.classList.remove('hidden');
-      } else {
-        fillBar.className = 'bg-emerald-500 h-full rounded-full transition-all duration-500';
-        badge.textContent = 'Normal';
-        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-        banner.classList.add('hidden');
-      }
-
-      // Weight & Totals
-      document.getElementById('binWeight').textContent = state.weight.toFixed(2);
-      document.getElementById('itemTotalsText').textContent =
-        `${state.petAccepted} PET Bottles • ${state.canAccepted} Aluminum Cans`;
-
-      // Predictive Time-to-Full
-      const remainingPct = Math.max(0, 100 - state.fill);
-      const minsLeft = Math.round(remainingPct * 4.2);
-      const hrs = Math.floor(minsLeft / 60);
-      const mins = minsLeft % 60;
-      document.getElementById('timeToFull').textContent = minsLeft === 0 ? 'FULL NOW' : `${hrs}h ${mins}m`;
-
-      // Acceptance Rate & Counts
-      const totalAccepted = state.petAccepted + state.canAccepted;
-      const totalRejected = state.rejLiquid + state.rejCrushed + state.rejLabel;
-      const rate = ((totalAccepted / (totalAccepted + totalRejected)) * 100).toFixed(1);
-      document.getElementById('acceptanceRate').textContent = rate + '%';
-      document.getElementById('rejectedCountText').textContent =
-        `${totalRejected} rejected (liquid, crushed, bad label)`;
-
-      document.getElementById('petAcceptedCount').textContent = state.petAccepted;
-      document.getElementById('canAcceptedCount').textContent = state.canAccepted;
-      document.getElementById('rejLiquid').textContent = state.rejLiquid;
-      document.getElementById('rejCrushed').textContent = state.rejCrushed;
-      document.getElementById('rejLabel').textContent = state.rejLabel;
-
-      // Update chart current point
-      predictiveChart.data.datasets[0].data[4] = state.fill;
-      predictiveChart.data.datasets[1].data[4] = state.fill;
-      predictiveChart.update();
-
-      // Render Deposit Log Table
-      const tbody = document.getElementById('depositLogBody');
-      tbody.innerHTML = state.logs.map(log => `
-        <tr>
-          <td class="py-2.5 pr-3 text-slate-500">${log.time}</td>
-          <td class="py-2.5 pr-3 font-mono text-slate-700">${log.user}</td>
-          <td class="py-2.5 pr-3 font-semibold text-slate-900">${log.item}</td>
-          <td class="py-2.5 pr-3 ${log.accepted ? 'text-slate-600' : 'text-rose-600 font-medium'}">${log.cond}</td>
-          <td class="py-2.5 pr-3">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
-              log.accepted ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-            }">
-              ${log.accepted ? 'Accepted' : 'Rejected'}
-            </span>
-          </td>
-          <td class="py-2.5 text-right font-extrabold ${log.accepted ? 'text-emerald-600' : 'text-slate-400'}">
-            ${log.accepted ? '+' + log.pts : '0'}
-          </td>
-        </tr>
-      `).join('');
     }
 
-    function simulateDeposit(item, cond, accepted, pts, fillDelta, weightDelta, rejectReason) {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
-      if (accepted) {
-        state.fill = Math.min(100, state.fill + fillDelta);
-        state.weight += weightDelta;
-        if (item.includes('PET')) state.petAccepted += 1;
-        else state.canAccepted += 1;
-      } else {
-        if (rejectReason === 'liquid') state.rejLiquid += 1;
-        if (rejectReason === 'crushed') state.rejCrushed += 1;
-        if (rejectReason === 'label') state.rejLabel += 1;
-      }
+    function resetDemoState() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      document.getElementById('thresholdSlider').value = state.alertThreshold;
+      document.getElementById('horizonSelect').value = state.horizon;
+      document.getElementById('cfgStreakMult').value = state.incentives.streakMult;
+      document.getElementById('cfgOffPeakMult').value = state.incentives.offPeakMult;
+      document.getElementById('cfgPristineBonus').value = state.incentives.pristineBonus;
+      renderAll();
+      showToast('🔄', 'Demo telemetry and balances reset to defaults.');
+    }
 
-      state.logs.unshift({
-        time: timeStr,
-        user: '2023-1-00377',
-        item,
-        cond,
-        accepted,
-        pts
+    function showToast(icon, message) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMessage').textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function switchView(viewName) {
+      ['admin', 'portal', 'incentives', 'evaluation'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          btn.className = 'nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer bg-emerald-50 text-emerald-900 border border-emerald-200';
+        } else {
+          btn.className = 'nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-slate-600 hover:bg-slate-100';
+        }
       });
 
-      if (state.logs.length > 8) state.logs.pop();
-      renderDashboard();
-      closeModal();
+      if (viewName === 'evaluation') {
+        initEvaluationCharts();
+      }
     }
 
-    function dispatchCollection() {
-      state.fill = 0;
-      state.weight = 0.00;
-      renderDashboard();
+    function toggleWifi() {
+      state.wifiOnline = !state.wifiOnline;
+      if (state.wifiOnline && state.edgeQueue.length > 0) {
+        const flushed = state.edgeQueue.length;
+        state.edgeQueue = [];
+        showToast('📡', `Wi-Fi restored — flushed ${flushed} buffered ESP32 deposit(s).`);
+      } else {
+        showToast(state.wifiOnline ? '📡' : '⚠️', state.wifiOnline ? 'ESP32 Wi-Fi sync online.' : 'Wi-Fi offline: ESP32 buffering deposits locally.');
+      }
+      saveState();
+      renderAll();
     }
 
-    function openModal() {
+    function toggleAutoStream() {
+      const btn = document.getElementById('autoStreamBtn');
+      if (autoStreamTimer) {
+        clearInterval(autoStreamTimer);
+        autoStreamTimer = null;
+        btn.textContent = '▶ Auto-Stream';
+        btn.className = 'bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-3 py-1.5 rounded-lg shadow transition cursor-pointer';
+        showToast('⏸', 'Auto-stream stopped.');
+      } else {
+        const scenarios = ['clean_pet', 'clean_can', 'rej_liquid', 'rej_crushed', 'clean_pet'];
+        autoStreamTimer = setInterval(() => {
+          const pick = scenarios[Math.floor(Math.random() * scenarios.length)];
+          applyDeposit({
+            userId: '2023-1-00377',
+            scenario: pick,
+            multiplierMode: 'streak'
+          });
+        }, 3500);
+        btn.textContent = '⏹ Stop Stream';
+        btn.className = 'bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-lg shadow transition cursor-pointer';
+        showToast('▶', 'Simulating live campus deposits every 3.5s...');
+      }
+    }
+
+    function updateThreshold(val) {
+      state.alertThreshold = Number(val);
+      saveState();
+      renderAll();
+    }
+
+    function updateForecastHorizon() {
+      state.horizon = document.getElementById('horizonSelect').value;
+      saveState();
+      updateCapacityChart();
+    }
+
+    function ensureUser(userId) {
+      const cleanId = (userId || '2023-1-00377').trim();
+      if (!state.users[cleanId]) {
+        state.users[cleanId] = { points: 100, streakDays: 2, deposits: 5, co2Kg: 0.45 };
+      }
+      return cleanId;
+    }
+
+    function applyDeposit({ userId, scenario, multiplierMode = 'streak' }) {
+      const uid = ensureUser(userId);
+      const user = state.users[uid];
+      const nowStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+      let mult = 1.0;
+      if (multiplierMode === 'streak') mult = state.incentives.streakMult;
+      else if (multiplierMode === 'offpeak') mult = state.incentives.offPeakMult;
+
+      let item = 'PET Bottle (500ml)';
+      let cond = 'Clean & Intact Label';
+      let conf = (93 + Math.random() * 5).toFixed(1) + '%';
+      let accepted = true;
+      let pts = 0;
+
+      if (scenario === 'clean_pet') {
+        pts = Math.round(10 * mult) + Number(state.incentives.pristineBonus);
+        state.petFill = Math.min(100, state.petFill + 4);
+        state.weightKg = Number((state.weightKg + 0.03).toFixed(2));
+        state.petAccepted += 1;
+        state.co2SavedKg = Number((state.co2SavedKg + 0.08).toFixed(2));
+        user.points += pts;
+        user.deposits += 1;
+        user.co2Kg = Number((user.co2Kg + 0.08).toFixed(2));
+      } else if (scenario === 'clean_can') {
+        item = 'Aluminum Can (330ml)';
+        cond = 'Clean & Uncrushed';
+        pts = Math.round(12 * mult) + Number(state.incentives.pristineBonus);
+        state.canFill = Math.min(100, state.canFill + 3);
+        state.weightKg = Number((state.weightKg + 0.02).toFixed(2));
+        state.canAccepted += 1;
+        state.co2SavedKg = Number((state.co2SavedKg + 0.14).toFixed(2));
+        user.points += pts;
+        user.deposits += 1;
+        user.co2Kg = Number((user.co2Kg + 0.14).toFixed(2));
+      } else if (scenario === 'rej_liquid') {
+        item = 'PET Bottle (350ml)';
+        cond = 'Liquid Residue Detected';
+        accepted = false;
+        state.rejLiquid += 1;
+      } else if (scenario === 'rej_crushed') {
+        item = 'Crushed Can';
+        cond = 'Deformed Geometry';
+        accepted = false;
+        state.rejCrushed += 1;
+      } else {
+        item = 'Unverified / Bad Label';
+        cond = 'Label Damaged / Non-PET/Can';
+        accepted = false;
+        state.rejLabel += 1;
+      }
+
+      const logEntry = { time: nowStr, user: uid, item, cond, conf, accepted, pts };
+      state.logs.unshift(logEntry);
+      if (state.logs.length > 50) state.logs.pop();
+
+      if (!state.wifiOnline) {
+        state.edgeQueue.push(logEntry);
+      }
+
+      saveState();
+      renderAll();
+      showToast(
+        accepted ? '♻️' : '⛔',
+        accepted ? `Accepted ${item} (+${pts} pts to ${uid})` : `Rejected ${item}: ${cond}`
+      );
+    }
+
+    function runDepositScenario(scenario) {
+      const uid = document.getElementById('simStudentId').value;
+      const multMode = document.getElementById('simMultiplierMode').value;
+      applyDeposit({ userId: uid, scenario, multiplierMode: multMode });
+      closeDepositModal();
+    }
+
+    function collectBin() {
+      state.petFill = 0;
+      state.canFill = 0;
+      state.weightKg = 0.00;
+      saveState();
+      renderAll();
+      showToast('🚛', 'Station bins emptied and sensors reset to 0%.');
+    }
+
+    function saveIncentiveConfig() {
+      state.incentives.streakMult = parseFloat(document.getElementById('cfgStreakMult').value) || 1.5;
+      state.incentives.offPeakMult = parseFloat(document.getElementById('cfgOffPeakMult').value) || 1.25;
+      state.incentives.pristineBonus = parseInt(document.getElementById('cfgPristineBonus').value, 10) || 0;
+      saveState();
+      renderAll();
+      showToast('🎁', 'Adaptive incentive rules updated.');
+    }
+
+    function redeemReward(rewardId) {
+      const uid = ensureUser(document.getElementById('activeUserIdInput').value);
+      const user = state.users[uid];
+      const reward = state.rewards.find((r) => r.id === rewardId);
+      if (!reward) return;
+      if (reward.stock <= 0) {
+        showToast('⚠️', 'Reward out of stock.');
+        return;
+      }
+      if (user.points < reward.cost) {
+        showToast('⚠️', `Need ${reward.cost - user.points} more EcoPoints.`);
+        return;
+      }
+      user.points -= reward.cost;
+      reward.stock -= 1;
+      const voucherCode = 'ECO-' + Math.floor(100000 + Math.random() * 900000);
+      saveState();
+      renderAll();
+      showToast('🎟️', `Redeemed "${reward.title}" • Code: ${voucherCode}`);
+    }
+
+    function restockReward(rewardId) {
+      const reward = state.rewards.find((r) => r.id === rewardId);
+      if (!reward) return;
+      reward.stock += 5;
+      saveState();
+      renderAll();
+      showToast('📦', `Added +5 stock to ${reward.title}.`);
+    }
+
+    function openDepositModal() {
       document.getElementById('depositModal').classList.remove('hidden');
     }
 
-    function closeModal() {
+    function closeDepositModal() {
       document.getElementById('depositModal').classList.add('hidden');
     }
 
-    renderDashboard();
+    function openApiModal() {
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function sendCustomApiPayload() {
+      try {
+        const raw = document.getElementById('apiJsonPayload').value;
+        const payload = JSON.parse(raw);
+        let scenario = 'clean_pet';
+        if (!payload.accepted) {
+          if ((payload.condition || '').includes('LIQUID')) scenario = 'rej_liquid';
+          else if ((payload.condition || '').includes('CRUSH') || (payload.condition || '').includes('DEFORM')) scenario = 'rej_crushed';
+          else scenario = 'rej_label';
+        } else if ((payload.material || '').includes('CAN')) {
+          scenario = 'clean_can';
+        }
+        applyDeposit({
+          userId: payload.userId || '2023-1-00377',
+          scenario,
+          multiplierMode: 'streak'
+        });
+        closeApiModal();
+      } catch {
+        showToast('❌', 'Invalid JSON payload syntax.');
+      }
+    }
+
+    function renderLogs() {
+      const q = (document.getElementById('logSearchInput').value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('logStatusFilter').value;
+
+      const filtered = state.logs.filter((row) => {
+        const matchesStatus =
+          statusFilter === 'all' ||
+          (statusFilter === 'accepted' && row.accepted) ||
+          (statusFilter === 'rejected' && !row.accepted);
+        const matchesQuery =
+          !q ||
+          row.user.toLowerCase().includes(q) ||
+          row.item.toLowerCase().includes(q) ||
+          row.cond.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const tbody = document.getElementById('logsTableBody');
+      tbody.innerHTML = filtered.map((r) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 pr-3 text-slate-500 whitespace-nowrap">${r.time}</td>
+          <td class="py-2.5 pr-3 font-mono font-semibold text-slate-700">${r.user}</td>
+          <td class="py-2.5 pr-3 font-bold text-slate-900">${r.item}</td>
+          <td class="py-2.5 pr-3 ${r.accepted ? 'text-slate-600' : 'text-rose-600 font-semibold'}">${r.cond}</td>
+          <td class="py-2.5 pr-3 font-mono text-slate-600">${r.conf}</td>
+          <td class="py-2.5 pr-3">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+              r.accepted ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+            }">
+              ${r.accepted ? 'Accepted' : 'Rejected'}
+            </span>
+          </td>
+          <td class="py-2.5 text-right font-extrabold ${r.accepted ? 'text-emerald-600' : 'text-slate-400'}">
+            ${r.accepted ? '+' + r.pts : '0'}
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-400">No matching deposit logs.</td></tr>`;
+    }
+
+    function exportLogsCsv() {
+      const headers = ['Time', 'StudentID', 'Material', 'Condition', 'Confidence', 'Accepted', 'Points'];
+      const lines = [
+        headers.join(','),
+        ...state.logs.map((r) =>
+          [r.time, r.user, `"${r.item}"`, `"${r.cond}"`, r.conf, r.accepted, r.pts].join(',')
+        )
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ecosense_deposit_logs.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇', 'Exported ecosense_deposit_logs.csv');
+    }
+
+    function renderUserPortal() {
+      const uid = ensureUser(document.getElementById('activeUserIdInput').value);
+      const u = state.users[uid];
+      document.getElementById('portalStreakDays').textContent = u.streakDays;
+      document.getElementById('portalPointsBalance').textContent = `${u.points.toLocaleString()} pts`;
+      document.getElementById('portalMultiplierNote').textContent =
+        `Active: ${state.incentives.streakMult}x Streak + ${state.incentives.pristineBonus} pts Pristine`;
+      document.getElementById('portalDepositsCount').textContent = `${u.deposits} items`;
+      document.getElementById('portalCo2Saved').textContent = `${u.co2Kg.toFixed(2)} kg`;
+
+      document.getElementById('portalRewardsGrid').innerHTML = state.rewards.map((r) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${r.tag}</span>
+            <h4 class="font-bold text-slate-900 text-sm mt-1">${r.title}</h4>
+            <p class="text-xs text-slate-500">${r.cost} EcoPoints • ${r.stock} available</p>
+          </div>
+          <button
+            onclick="redeemReward('${r.id}')"
+            ${u.points < r.cost || r.stock <= 0 ? 'disabled' : ''}
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              u.points >= r.cost && r.stock > 0
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            }"
+          >
+            Redeem
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderRewardsAdmin() {
+      document.getElementById('adminRewardsList').innerHTML = state.rewards.map((r) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-slate-900">${r.title}</p>
+            <p class="text-slate-500">${r.cost} pts • Stock: <strong class="${r.stock <= 5 ? 'text-rose-600' : 'text-emerald-700'}">${r.stock}</strong></p>
+          </div>
+          <button
+            onclick="restockReward('${r.id}')"
+            class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700 cursor-pointer"
+          >
+            +5 Stock
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function initCapacityChart() {
+      const ctx = document.getElementById('capacityChart').getContext('2d');
+      capacityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['T-3h', 'T-2h', 'T-1h', 'Now', '+1h', '+2h', '+3h', '+4h'],
+          datasets: [
+            {
+              label: 'Observed Fill (%)',
+              data: [22, 39, 55, 68, null, null, null, null],
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.12)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.35
+            },
+            {
+              label: 'Predicted Trajectory (%)',
+              data: [null, null, null, 68, 78, 87, 95, 100],
+              borderColor: '#6366f1',
+              borderDash: [6, 6],
+              borderWidth: 2.5,
+              tension: 0.35
+            },
+            {
+              label: 'Alert Threshold (%)',
+              data: [85, 85, 85, 85, 85, 85, 85, 85],
+              borderColor: '#f59e0b',
+              borderWidth: 1.5,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 105, ticks: { callback: (v) => v + '%' } }
+          }
+        }
+      });
+    }
+
+    function updateCapacityChart() {
+      if (!capacityChart) return;
+      const overallFill = Math.round((state.petFill + state.canFill) / 2);
+      const step = state.horizon === '2h' ? 5 : state.horizon === '6h' ? 10 : 8;
+      const p1 = Math.min(100, overallFill + step);
+      const p2 = Math.min(100, p1 + step);
+      const p3 = Math.min(100, p2 + step);
+      const p4 = Math.min(100, p3 + step);
+
+      capacityChart.data.datasets[0].data = [
+        Math.max(0, overallFill - 46),
+        Math.max(0, overallFill - 29),
+        Math.max(0, overallFill - 13),
+        overallFill,
+        null, null, null, null
+      ];
+      capacityChart.data.datasets[1].data = [null, null, null, overallFill, p1, p2, p3, p4];
+      capacityChart.data.datasets[2].data = Array(8).fill(state.alertThreshold);
+      capacityChart.update();
+    }
+
+    function initEvaluationCharts() {
+      if (!isoChart) {
+        const isoCtx = document.getElementById('isoChart').getContext('2d');
+        isoChart = new Chart(isoCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Functional Suitability', 'Performance Efficiency', 'Reliability', 'Usability', 'Maintainability'],
+            datasets: [{
+              label: 'Mean Score (out of 5.0)',
+              data: [4.65, 4.48, 4.52, 4.71, 4.40],
+              backgroundColor: '#059669',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 0, max: 5 } }
+          }
+        });
+      }
+
+      if (!retentionChart) {
+        const retCtx = document.getElementById('retentionChart').getContext('2d');
+        retentionChart = new Chart(retCtx, {
+          type: 'line',
+          data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [
+              {
+                label: 'Adaptive Incentive Model (%)',
+                data: [62, 71, 78, 84],
+                borderColor: '#059669',
+                borderWidth: 3,
+                tension: 0.3
+              },
+              {
+                label: 'Static Fixed-Reward Baseline (%)',
+                data: [60, 54, 47, 41],
+                borderColor: '#94a3b8',
+                borderDash: [5, 5],
+                borderWidth: 2,
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } }
+          }
+        });
+      }
+    }
+
+    function renderAll() {
+      // Wi-Fi pill
+      const wifiBtn = document.getElementById('wifiToggleBtn');
+      const wifiDot = document.getElementById('wifiDot');
+      const wifiLabel = document.getElementById('wifiLabel');
+      const edgeBadge = document.getElementById('edgeQueueBadge');
+
+      if (state.wifiOnline) {
+        wifiBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/30';
+        wifiDot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+        wifiLabel.textContent = 'Wi-Fi Sync: Online';
+      } else {
+        wifiBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer bg-rose-500/25 text-rose-200 border border-rose-400/40 hover:bg-rose-500/35';
+        wifiDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        wifiLabel.textContent = 'Wi-Fi Sync: Offline';
+      }
+
+      if (state.edgeQueue.length > 0) {
+        edgeBadge.classList.remove('hidden');
+        document.getElementById('edgeQueueCount').textContent = state.edgeQueue.length;
+      } else {
+        edgeBadge.classList.add('hidden');
+      }
+
+      // Fill & Thresholds
+      const overallFill = Math.round((state.petFill + state.canFill) / 2);
+      const maxCompFill = Math.max(state.petFill, state.canFill);
+      const triggered = maxCompFill >= state.alertThreshold;
+
+      document.getElementById('kpiOverallFill').textContent = overallFill + '%';
+      document.getElementById('kpiOverallBar').style.width = overallFill + '%';
+      document.getElementById('kpiOverallBar').className = `${triggered ? 'bg-amber-500' : 'bg-emerald-500'} h-full rounded-full transition-all duration-500`;
+
+      const fillBadge = document.getElementById('overallFillBadge');
+      fillBadge.textContent = triggered ? 'Pickup Alert' : 'Normal';
+      fillBadge.className = triggered
+        ? 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold'
+        : 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+
+      document.getElementById('petFillText').textContent = state.petFill + '%';
+      document.getElementById('petFillBar').style.width = state.petFill + '%';
+      document.getElementById('canFillText').textContent = state.canFill + '%';
+      document.getElementById('canFillBar').style.width = state.canFill + '%';
+
+      document.getElementById('thresholdValueDisplay').textContent = state.alertThreshold + '%';
+      document.getElementById('kpiThresholdLabel').textContent = state.alertThreshold + '%';
+
+      const alertBanner = document.getElementById('alertBanner');
+      if (triggered) {
+        alertBanner.classList.remove('hidden');
+        document.getElementById('alertBannerDesc').textContent =
+          `PET compartment is at ${state.petFill}% and Aluminum compartment is at ${state.canFill}% (Threshold: ${state.alertThreshold}%). Schedule collection before overflow.`;
+      } else {
+        alertBanner.classList.add('hidden');
+      }
+
+      // Weight & Counts
+      document.getElementById('kpiWeight').textContent = state.weightKg.toFixed(2);
+      document.getElementById('kpiItemCounts').textContent = `${state.petAccepted} PET • ${state.canAccepted} Cans`;
+      document.getElementById('sidebarCo2').textContent = `${state.co2SavedKg.toFixed(2)} kg`;
+
+      const minsLeft = Math.max(0, Math.round((100 - maxCompFill) * 4.2));
+      document.getElementById('kpiTimeToFull').textContent =
+        minsLeft === 0 ? 'FULL' : `${Math.floor(minsLeft / 60)}h ${minsLeft % 60}m`;
+
+      const totalAcc = state.petAccepted + state.canAccepted;
+      const totalRej = state.rejLiquid + state.rejCrushed + state.rejLabel;
+      const accPct = totalAcc + totalRej > 0 ? ((totalAcc / (totalAcc + totalRej)) * 100).toFixed(1) : '100.0';
+      document.getElementById('kpiAcceptance').textContent = accPct + '%';
+      document.getElementById('kpiRejectedSummary').textContent = `${totalRej} rejected items filtered`;
+
+      document.getElementById('statRejLiquid').textContent = state.rejLiquid;
+      document.getElementById('statRejCrushed').textContent = state.rejCrushed;
+      document.getElementById('statRejLabel').textContent = state.rejLabel;
+
+      updateCapacityChart();
+      renderLogs();
+      renderUserPortal();
+      renderRewardsAdmin();
+    }
+
+    initCapacityChart();
+    renderAll();
   </script>
 </body>
 </html>
